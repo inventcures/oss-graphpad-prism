@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fieldglass · Compare two conditions</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <path stroke="#00766c" stroke-width="2" d="M5 14 26 6M5 25 26 16" />
+          <g fill="#00766c">
+            <circle cx="5" cy="14" r="4" />
+            <circle cx="5" cy="25" r="4" />
+          </g>
+          <path fill="#c64d2b" d="M26 1l5 5-5 5-5-5zm0 10 5 5-5 5-5-5z" /></svg
+        >Fieldglass
+      </h1>
+      <span id="source">Synthetic example</span>
+      <nav>
+        <button id="open">Import</button>
+        <button data-kind="json">Save project</button>
+        <button data-kind="html">Save report</button>
+        <label for="width">SVG width</label>
+        <select id="width">
+          <option value="175">175 mm</option>
+          <option value="89">89 mm</option>
+        </select>
+        <button class="primary" data-kind="svg">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4" /></svg
+          >Export SVG
+        </button>
+      </nav>
+    </header>
+    <div role="alert" id="notice"></div>
+    <main>
+      <section id="data">
+        <div class="line">
+          <h2>Measurements</h2>
+          <a href="#figure">View figure</a><button data-kind="csv">CSV</button>
+        </div>
+        <div class="fields">
+          <label>Figure title<input id="title" /></label
+          ><label>Units<input id="unit" /></label>
+        </div>
+        <div class="sheet">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Unit ID</th>
+                <th>Condition</th>
+                <th>Value</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="line">
+          <button id="add">＋ Add row</button><span id="count"></span>
+        </div>
+        <hr />
+        <h2>Study design</h2>
+        <label
+          ><input type="checkbox" id="paired" />Pair observations by unit
+          ID</label
+        >
+        <label
+          ><input type="checkbox" id="repeats" />Average repeats within each
+          unit and condition</label
+        >
+        <details>
+          <summary>Statistical assumptions</summary>
+          <p>
+            Use a unique ID for each independent experimental unit. Pair IDs
+            only when both conditions measure the same unit. Average technical
+            repeats only when they measure the same quantity.
+          </p>
+          <p>
+            For small samples, check for approximate normality within each
+            independent group or among paired differences. Extreme values can
+            distort the mean and its interval.
+          </p>
+        </details>
+        <p>Work stays in this tab. Save a project before closing.</p>
+      </section>
+      <section id="figure">
+        <div class="line">
+          <h2>Mean difference</h2>
+          <a href="#data">Edit data</a>
+          <button id="reverse">Reverse comparison</button>
+          <button data-kind="r">R script</button>
+        </div>
+        <div id="error" role="alert"></div>
+        <div id="chart"></div>
+        <hr />
+        <div class="line">
+          <h2>Caption</h2>
+          <div class="switch">
+            <button id="technical" aria-pressed="true">Technical</button
+            ><button id="publicText" aria-pressed="false">Public</button>
+          </div>
+        </div>
+        <p id="caption"></p>
+      </section>
+    </main>
+    <dialog aria-labelledby="importTitle">
+      <h2 id="importTitle">Import data</h2>
+      <p>
+        Choose a CSV or saved JSON project, or paste spreadsheet rows below.
+        Applying data replaces the current sheet.
+      </p>
+      <input
+        id="file"
+        aria-label="Choose file"
+        type="file"
+        accept=".csv,.tsv,.json,.txt"
+      />
+      <label
+        >Paste three columns in order
+        <textarea
+          id="paste"
+          rows="6"
+          placeholder="id,condition,value"
+        ></textarea>
+      </label>
+      <div id="problem" role="alert"></div>
+      <nav>
+        <button id="cancel">Cancel</button
+        ><button id="apply" class="primary">Apply data</button>
+      </nav>
+    </dialog>
+  </body>
+</html>
