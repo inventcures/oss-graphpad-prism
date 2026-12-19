@@ -47,3 +47,11 @@ test("reading copy escapes labels and includes paired values and change", () => 
   assert.match(html, /&lt;script&gt;/);
   assert.match(html, /D01.*92.*65.*-27/);
 });
+test("only real technical repeats are counted, and synthetic captions are marked", () => {
+  const demo = { ...example(), repeats: true };
+  assert.doesNotMatch(report(demo).technical, /averaged/);
+  demo.rows.push(demo.rows[0]);
+  assert.match(report(demo).technical, /averaged/i);
+  assert.match(report(demo).publicText, /synthetic/i);
+  assert.doesNotMatch(report(demo).script, /D01/);
+});

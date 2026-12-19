@@ -1,33 +1,40 @@
 # Fieldglass
 
-Open [index.html](index.html) directly. The bundled app runs locally without a server. The opening example uses synthetic measurements. Save a JSON project before closing the tab. Files and exports may contain identifying labels.
+Compare one numeric measurement across two conditions. Fieldglass plots individual values and estimates the mean difference with a 95% confidence interval. It runs locally in your browser.
 
-## Compare two conditions
+## Open Fieldglass
 
-Choose Import and paste three columns, separated by commas or tabs. This example has three paired experimental units.
+Already have the files? Double-click **Fieldglass.html**. No installation or account is required.
 
-```csv
-id,condition,value
-01,Before,9
-01,After,6
-02,Before,8
-02,After,7
-03,Before,7
-03,After,8
-```
+1. On GitHub, open [Fieldglass.html](Fieldglass.html) and choose **Download raw file** in the file toolbar.
+2. Double-click the downloaded file to open it in a browser. You can use it offline.
 
-Select pairing for this example. For independent groups, give each unit a distinct ID across the entire sheet. If a unit has multiple technical readings under the same condition, explicitly enable averaging. Each unit then contributes one mean per condition. Missing measurements must be resolved before analysis.
+If you downloaded the [repository](https://github.com/inventcures/oss-graphpad-prism) as a ZIP, extract it first. Open `index.html` in the extracted folder and keep `app.js` and `style.css` beside it.
 
-The contrast is the second condition encountered minus the first. Reordering the conditions reverses its sign. The plot shows unit values, short horizontal marks for group means and a separate axis for the mean difference with its 95% t interval. The two-sided test uses paired differences or Welch's unequal variance method. Check independence and approximate normality, especially with small samples. This workflow does not model additional clustering or repeated time points.
+![Fieldglass with eight donor pairs, matched observations and a confidence interval](docs/workbench.png)
 
-The R script contains the analyzed vectors after averaging and matching. Keep the original data and JSON alongside it. Verify captions and labels before publication. This early release has no regulatory audit trail or clinical validation.
+## Try the example
+
+The opening table contains synthetic data for eight donors. Find D01. Cell viability was 92% in Control and 65% in Treatment, a difference of −27 percentage points. Change 65 to 75 and watch the figure update. Select **Undo** above the table to restore the original value.
+
+Across all eight donors, Treatment averaged **24.88 percentage points lower** than Control. Open **Analysis** to see the paired test or **Caption** to copy a description of the result.
+
+## Compare your own measurements
+
+Choose **Start blank** to type values, or **Use my data** to paste cells with headers or open a CSV or TSV file. Choose the study design according to what you measured.
+
+| Your experiment | Study design | Example file |
+| --- | --- | --- |
+| The same donors in both conditions | Same units · paired | [Paired measurements](examples/paired.csv) |
+| Different donors in each group | Different units · independent | [Independent groups](examples/independent.csv) |
+| The same donors before and after, each reading taken twice | Same units · paired, with Average technical repeats selected | [Technical repeats](examples/repeats.csv) |
+
+Check the preview, enter the measurement units and choose **Use these data**. The [step-by-step guide](docs/guide.md) includes a copyable table, expected results and fixes for import errors.
+
+**Save project** downloads a JSON file. Save before closing the tab. To resume, choose **Use my data** and open that file. For a figure, choose **Export** and select SVG or PNG. The HTML report, CSV and JSON include unit IDs. Review labels and measurements before sharing.
 
 ## Development
 
-Use Node 24 and run `npm ci`, `npm test` and `npm run build`. Run `npx playwright install chromium` and `node verify.js` for the browser smoke test. See [design](DESIGN.md) and [research notes](notes.md). The MIT license covers Fieldglass. The bundled D3 parser has its own [notice](THIRD_PARTY.txt).
+To rebuild from source, use Node 24 and run `npm ci`, `npm test` and `npm run build`. For browser checks, run `npx playwright install chromium` and `node verify.js`.
 
-## Sharing a comparison
-
-Use Reverse comparison to swap the direction of subtraction without moving any rows. Saving a project preserves this choice. For paired data, the open circles on the right show individual changes. The interval describes uncertainty about the mean change.
-
-Choose 175 mm or 89 mm for SVG export. Check the text at final print size. Save report produces a standalone HTML file containing the chart, both captions and the analyzed values. It includes unit IDs. Review them before sharing.
+See the [review and verification](docs/rebuild.md), [design](DESIGN.md), [research notes](notes.md), [MIT license](LICENSE) and [third-party notice](THIRD_PARTY.txt).

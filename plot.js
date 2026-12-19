@@ -36,6 +36,19 @@ function scale(values) {
 
 // Spread close observations horizontally without changing their measured values.
 function spread(points, x, y, radius = 56) {
+  // At this density overlap is unavoidable. Bound work per point and distribute
+  // marks deterministically rather than scanning thousands of coincident values.
+  if (points.length > 200) {
+    const counts = new Map();
+    return points.map((point) => {
+      const py = y(point.value);
+      const bin = Math.round(py / 12);
+      const index = counts.get(bin) ?? 0;
+      counts.set(bin, index + 1);
+      const offset = ((index * 0.61803398875 + 0.5) % 1) - 0.5;
+      return { ...point, py, px: x + 2 * radius * offset };
+    });
+  }
   const bins = new Map();
   let widest = 1;
   const positioned = points.map((point) => {
@@ -173,7 +186,10 @@ export function plot(
     for (const p of sets[0]) {
       const q = matches.get(p.id);
       changes.push({ id: p.id, value: q.value - p.value });
-      line(p.px, p.py, q.px, q.py, "#a4b3b8", 1.5, p.id);
+      line(p.px, p.py, q.px, q.py, "#a4b3b8", 1.5, p.id).setAttribute(
+        "data-unit",
+        p.id,
+      );
     }
   }
   groups.forEach(({ mean, name }, i) => {
@@ -185,7 +201,14 @@ export function plot(
         : { cx: px, cy: py, r: 6 };
       draw(
         i ? "rect" : "circle",
-        { ...attrs, fill: color, stroke: "white", "stroke-width": 1.3 },
+        {
+          ...attrs,
+          "data-unit": id,
+          "data-group": name,
+          fill: color,
+          stroke: "white",
+          "stroke-width": 1.3,
+        },
         id + " · " + name + " · " + value + " " + unit,
       );
     }
@@ -216,7 +239,15 @@ export function plot(
   for (const { px, py, id, value } of spread(changes, 606, effect.y, 46)) {
     draw(
       "circle",
-      { cx: px, cy: py, r: 5, stroke: ink, "stroke-width": 1.6, fill: "white" },
+      {
+        "data-unit": id,
+        cx: px,
+        cy: py,
+        r: 5,
+        stroke: ink,
+        "stroke-width": 1.6,
+        fill: "white",
+      },
       id + " · Change " + number(value) + " " + effectUnit,
     );
   }

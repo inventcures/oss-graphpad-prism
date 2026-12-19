@@ -1,0 +1,13 @@
+id,condition,value
+D01,Before,8
+D01,Before,10
+D01,After,5
+D01,After,7
+D02,Before,7
+D02,Before,9
+D02,After,6
+D02,After,8
+D03,Before,6
+D03,Before,8
+D03,After,7
+D03,After,9
