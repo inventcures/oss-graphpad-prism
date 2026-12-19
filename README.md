@@ -6,6 +6,7 @@
 - **Project Page &amp; 1:31 Explainer:** https://inventcures.github.io/oss-graphpad-prism/
 - **Interactive Playground (2-Min Guided Tour):** https://inventcures.github.io/oss-graphpad-prism/playground.html?tour=1
 - **Full-Screen Theater Explainer (Gemini Sulafat Narration):** https://inventcures.github.io/oss-graphpad-prism/explainer.html
+- **YouTube Explainer (1:31, Gemini Sulafat Narration):** https://youtu.be/YT4CcO3Dlu8
 - **Hosted Railway Mirror &amp; JSON API:** https://fieldglass-studio-production.up.railway.app (`/health`, `/api/verify`, `POST /api/analyze`)
 
 Open **[Fieldglass.html](Fieldglass.html)** directly in any browser (362 KB single file — zero server, zero accounts, zero telemetry, works behind hospital and university firewalls).
