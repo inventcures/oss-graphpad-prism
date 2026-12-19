@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node --test stats.test.js data.test.js import.test.js plot.test.js tests/*.test.js",
     "build": "node build.js",
+    "serve": "node server.js",
     "mcp": "node bin/fieldglass-mcp.js",
     "verify:math": "python3 scripts/verify_math.py",
     "start": "npm run build && python3 -m http.server 4173 --bind 127.0.0.1"

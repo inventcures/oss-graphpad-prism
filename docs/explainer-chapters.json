@@ -1,0 +1,34 @@
+{
+  "totalDuration": 90.835,
+  "voice": {
+    "voice": "Sulafat",
+    "model": "gemini-2.5-flash-preview-tts"
+  },
+  "chapters": [
+    {
+      "id": "s1",
+      "start": 0.0,
+      "duration": 18.691
+    },
+    {
+      "id": "s2",
+      "start": 18.691,
+      "duration": 15.371
+    },
+    {
+      "id": "s3",
+      "start": 34.062,
+      "duration": 21.531
+    },
+    {
+      "id": "s4",
+      "start": 55.593,
+      "duration": 12.171
+    },
+    {
+      "id": "s5",
+      "start": 67.764,
+      "duration": 23.071
+    }
+  ]
+}

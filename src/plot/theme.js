@@ -2,13 +2,13 @@
 // journal presets, safe niceScale, bracket auto-stacking, and direct-label collision relaxation.
 import { h, fitText, wrapLines } from "./svg.js";
 
-export const INK = "#163542";
-export const MUTED = "#485c72";
-export const GRID = "#e2e8f0";
-export const SPINE = "#334155";
+export const INK = "#111315";
+export const MUTED = "#52565E";
+export const GRID = "#EAECEF";
+export const SPINE = "#272A30";
 
 export const PALETTES = {
-  fieldglass: ["#00766c", "#c64d2b", "#1256c4", "#7c3aed", "#b45309", "#475569"],
+  fieldglass: ["#0F5C4D", "#C84B31", "#255C99", "#7B4B94", "#B37400", "#52565E"],
   "okabe-ito": ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#000000"],
   "tol-bright": ["#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377", "#666666"],
   "tol-vibrant": ["#0077BB", "#EE7733", "#009988", "#CC3311", "#33BBEE", "#EE3377", "#555555"],

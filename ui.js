@@ -22,6 +22,7 @@ import {
   evaluateAnswer,
 } from "./src/socratic/tutor.js";
 import { EXPERIMENT_CARDS } from "./src/ui/picker.js";
+import { createTourController, TOUR_STORAGE_KEY } from "./src/ui/tour.js";
 
 const DRAFT_KEY = "fieldglass_studio_v2_draft";
 const $ = (id) => document.getElementById(id);
@@ -1229,3 +1230,96 @@ document.querySelectorAll("[data-exp]").forEach((btn) => {
 });
 
 renderAll();
+
+// --- Interactive 7-Step Guided Tour & Deep Links (?tour=1, ?example=<kind>) ---
+function openSheetByExample(kind) {
+  const match = workbook.sheets.find((sh) => sh.id === `sheet_${kind.replaceAll("-", "")}` || sh.id === `sheet_${kind}`);
+  if (match) {
+    workbook.activeSheetId = match.id;
+    lastSensitivity = null;
+    lastSocraticFeedback = null;
+    tutorState.activeQuestion = null;
+    renderAll();
+    return match;
+  }
+  const s = createExampleSheet(kind);
+  workbook.sheets.push(s);
+  workbook.activeSheetId = s.id;
+  lastSensitivity = null;
+  lastSocraticFeedback = null;
+  tutorState.activeQuestion = null;
+  renderAll();
+  return s;
+}
+
+const tour = createTourController({
+  openSheetByExample,
+  setAudience(mode) {
+    workbook.audience = mode === "scicomm" ? "scicomm" : "peer";
+    renderAll();
+  },
+  toggleAudience() {
+    workbook.audience = workbook.audience === "scicomm" ? "peer" : "scicomm";
+    renderAll();
+  },
+  switchTab,
+  demoEditPaired() {
+    const s = openSheetByExample("paired");
+    if (s.data?.rows?.[1]) {
+      checkpoint();
+      s.data.rows[1][2] = s.data.rows[1][2] === "75" ? "65" : "75";
+      renderGrid();
+      renderResults();
+      notify(`Updated D01 Treatment to ${s.data.rows[1][2]}% — watch the plot and CI move!`);
+    }
+  },
+  ensureDemoExclusion(on) {
+    const s = activeSheet();
+    if (!s.data?.rows?.length) return;
+    const key = `${s.data.rows[0][0]}|${s.data.rows[0][1]}|0`;
+    if (on) {
+      if (!s.excludedKeys.includes(key)) s.excludedKeys.push(key);
+    } else {
+      s.excludedKeys = s.excludedKeys.filter((k) => k !== key);
+    }
+    renderGrid();
+    renderResults();
+  },
+  toggleDemoExclusion() {
+    const s = activeSheet();
+    if (!s.data?.rows?.length) return;
+    const key = `${s.data.rows[0][0]}|${s.data.rows[0][1]}|0`;
+    toggleExclude(key);
+  },
+  openCvdAudit() {
+    $("cvdFourUpBtn").click();
+  },
+  openLayoutComposer() {
+    updateLayoutPreview();
+    if (!$("layoutDialog").open) $("layoutDialog").showModal();
+  },
+  closeModals() {
+    document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+  },
+});
+
+$("tourBtn").onclick = () => tour.start(0);
+$("tourCloseBtn").onclick = () => tour.stop();
+$("tourPrevBtn").onclick = () => tour.prev();
+$("tourNextBtn").onclick = () => tour.next();
+$("welcomeStartTourBtn").onclick = () => tour.start(0);
+$("welcomeDismissBtn").onclick = () => {
+  try { localStorage.setItem(TOUR_STORAGE_KEY, "1"); } catch { /* ignore */ }
+  $("tourWelcome").hidden = true;
+};
+
+try {
+  const params = new URLSearchParams(window.location.search);
+  const ex = params.get("example");
+  if (ex) openSheetByExample(ex);
+  if (params.get("tour") === "1") {
+    tour.start(0);
+  } else if (tour.shouldShowWelcome()) {
+    $("tourWelcome").hidden = false;
+  }
+} catch { /* file:// or restricted env */ }

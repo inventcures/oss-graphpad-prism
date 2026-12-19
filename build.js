@@ -7,7 +7,7 @@ await build({
   loader: { ".csv": "text" },
 });
 const [page, css, script, notice] = await Promise.all(
-  ["index.html", "style.css", "app.js", "THIRD_PARTY.txt"].map((p) =>
+  ["playground.html", "style.css", "app.js", "THIRD_PARTY.txt"].map((p) =>
     readFile(p, "utf8"),
   ),
 );

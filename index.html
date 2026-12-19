@@ -3,328 +3,1154 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fieldglass Studio · Open-Source Scientific Graphing & Biostatistics</title>
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="app.js"></script>
+    <title>Fieldglass Studio — Open-Source GraphPad Prism &amp; Visual Science Communication</title>
+    <meta
+      name="description"
+      content="Offline-first, open-source GraphPad Prism alternative for life scientists and AI agents. SuperPlots, 4PL IC50 curves, Kaplan-Meier survival, Nature-ready SVG export, and zero-dependency MCP server."
+    />
+    <meta property="og:title" content="Fieldglass Studio — Open-Source Scientific Graphing &amp; Biostatistics" />
+    <meta
+      property="og:description"
+      content="Rigorous biostatistics and Saloni-inspired visual science communication in a single 362 KB offline workbench. Try the live playground or watch the 1:31 3Blue1Brown-style explainer."
+    />
+    <meta property="og:image" content="docs/explainer-poster.png" />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #f7f7f8;
+        --surface-2: #f1f2f4;
+        --ink: #111315;
+        --muted: #52565e;
+        --line: #e3e5e8;
+        --line-strong: #c8ccd2;
+        --accent: #0f5c4d;
+        --accent-soft: #eef5f3;
+        --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+        --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        color: var(--ink);
+        background: var(--bg);
+        font: 15px/1.6 var(--sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .wrap {
+        width: min(1040px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      .wrap-narrow {
+        width: min(760px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      /* Topbar */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .nav-inner {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-left: 8px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        transition: color 120ms ease-out;
+      }
+
+      .nav-links a:hover {
+        color: var(--ink);
+      }
+
+      .nav-spacer {
+        flex: 1;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 2px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+      }
+
+      .btn-primary {
+        background: var(--ink);
+        color: #ffffff;
+        border-color: var(--ink);
+      }
+
+      .btn-primary:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .btn-ghost {
+        background: #ffffff;
+        color: var(--ink);
+        border-color: var(--line-strong);
+      }
+
+      .btn-ghost:hover {
+        border-color: var(--ink);
+        background: var(--surface);
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12.5px;
+      }
+
+      /* Hero */
+      .hero {
+        padding: 68px 0 44px;
+      }
+
+      .eyebrow {
+        font: 600 11.5px/1 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 18px;
+      }
+
+      .hero h1 {
+        margin: 0 0 18px;
+        font: 700 clamp(34px, 5vw, 50px) / 1.09 var(--serif);
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+
+      .hero-lead {
+        margin: 0 0 28px;
+        font-size: clamp(16.5px, 2.1vw, 19px);
+        line-height: 1.55;
+        color: var(--muted);
+        max-width: 660px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hero-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .hero-links a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--line-strong);
+      }
+
+      .hero-links a:hover {
+        color: var(--ink);
+        text-decoration-color: var(--ink);
+      }
+
+      .metrics-strip {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .metric strong {
+        display: block;
+        font: 700 20px/1.2 var(--mono);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+      }
+
+      .metric span {
+        display: block;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* Section rhythm */
+      section.block {
+        padding: 56px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .section-kicker {
+        font: 600 11px/1 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      section.block h2 {
+        margin: 0 0 8px;
+        font: 700 clamp(24px, 3vw, 31px) / 1.18 var(--serif);
+        letter-spacing: -0.02em;
+      }
+
+      .section-sub {
+        margin: 0 0 28px;
+        color: var(--muted);
+        max-width: 640px;
+        font-size: 15px;
+      }
+
+      /* Substack-style Video Player */
+      .video-card {
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+
+      .video-stage {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background: #0c1017;
+        overflow: hidden;
+      }
+
+      .video-stage video {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        background: #0c1017;
+      }
+
+      .video-overlay-play {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(12, 16, 23, 0.22);
+        border: 0;
+        cursor: pointer;
+        padding: 0;
+        transition: opacity 180ms ease-out, background-color 180ms ease-out;
+      }
+
+      .video-overlay-play:hover {
+        background: rgba(12, 16, 23, 0.32);
+      }
+
+      .video-overlay-play .play-circle {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.94);
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        transition: transform 160ms ease-out, background-color 160ms ease-out;
+      }
+
+      .video-overlay-play:hover .play-circle {
+        transform: scale(1.05);
+        background: #ffffff;
+      }
+
+      .video-overlay-play svg {
+        margin-left: 4px;
+      }
+
+      .video-badge {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        padding: 5px 10px;
+        border-radius: 2px;
+        background: rgba(12, 16, 23, 0.82);
+        color: #f3f4f6;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        font: 600 11px/1.2 var(--mono);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.03em;
+        pointer-events: none;
+        transition: opacity 180ms ease-out;
+      }
+
+      .video-stage.is-playing .video-overlay-play,
+      .video-stage.is-playing .video-badge {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .video-caption {
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .video-caption-links {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 12.5px;
+      }
+
+      .video-caption-links a {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        text-decoration-color: var(--line-strong);
+      }
+
+      .video-caption-links a:hover {
+        color: var(--accent);
+        text-decoration-color: var(--accent);
+      }
+
+      .chapters {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        border-top: 1px solid var(--line);
+        background: var(--bg);
+      }
+
+      .chapter-btn {
+        appearance: none;
+        border: 0;
+        border-right: 1px solid var(--line);
+        background: transparent;
+        padding: 12px 12px 14px;
+        text-align: left;
+        cursor: pointer;
+        font: inherit;
+        vertical-align: top;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        transition: background-color 120ms ease-out;
+      }
+
+      .chapter-btn:last-child {
+        border-right: 0;
+      }
+
+      .chapter-btn:hover {
+        background: var(--surface);
+      }
+
+      .chapter-btn.is-active {
+        background: var(--accent-soft);
+        box-shadow: inset 0 2px 0 var(--accent);
+      }
+
+      .chapter-time {
+        display: block;
+        font: 700 10.5px/1.2 var(--mono);
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+      }
+
+      .chapter-title {
+        display: block;
+        margin-top: 4px;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--ink);
+      }
+
+      details.transcript {
+        margin-top: 16px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--bg);
+      }
+
+      details.transcript summary {
+        padding: 11px 16px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      details.transcript summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.transcript summary::after {
+        content: "+";
+        font: 400 16px/1 var(--mono);
+        color: var(--muted);
+      }
+
+      details.transcript[open] summary::after {
+        content: "−";
+      }
+
+      details.transcript[open] summary {
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .transcript-body {
+        padding: 14px 16px;
+        display: grid;
+        gap: 12px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .transcript-row {
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        gap: 12px;
+      }
+
+      .transcript-row time {
+        font: 600 12px/1.6 var(--mono);
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+      }
+
+      /* 6-Paradigm Grid */
+      .paradigm-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-top: 1px solid var(--line);
+        border-left: 1px solid var(--line);
+      }
+
+      .paradigm-card {
+        display: flex;
+        flex-direction: column;
+        padding: 22px 20px;
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        text-decoration: none;
+        background: var(--bg);
+        transition: background-color 120ms ease-out;
+      }
+
+      .paradigm-card:hover {
+        background: var(--surface);
+      }
+
+      .paradigm-tag {
+        font: 600 10.5px/1 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+        margin-bottom: 10px;
+      }
+
+      .paradigm-card h3 {
+        margin: 0 0 6px;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .paradigm-card p {
+        margin: 0 0 14px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--muted);
+        flex: 1;
+      }
+
+      .paradigm-cta {
+        font: 600 12.5px/1 var(--sans);
+        color: var(--ink);
+      }
+
+      .paradigm-card:hover .paradigm-cta {
+        color: var(--accent);
+      }
+
+      .paradigm-extra {
+        margin-top: 14px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .paradigm-extra a {
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      /* Gallery */
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .gallery-item {
+        margin: 0;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .gallery-item img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .gallery-item figcaption {
+        padding: 11px 14px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      .gallery-item figcaption strong {
+        color: var(--ink);
+      }
+
+      /* Dual Audience: Wet-lab & AI Agents */
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: 32px;
+        align-items: start;
+      }
+
+      .split > * {
+        min-width: 0;
+      }
+
+      .feature-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 14px;
+      }
+
+      .feature-list li {
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .feature-list li:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .feature-list strong {
+        display: block;
+        color: var(--ink);
+        font-size: 14.5px;
+        margin-bottom: 2px;
+      }
+
+      .code-panel {
+        max-width: 100%;
+        border: 1px solid var(--line-strong);
+        border-radius: 2px;
+        overflow: hidden;
+        background: #111315;
+        color: #f3f4f6;
+      }
+
+      .code-panel-head {
+        padding: 9px 14px;
+        border-bottom: 1px solid #262a30;
+        font: 600 11px/1 var(--mono);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #9ca3af;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .code-panel pre {
+        margin: 0;
+        padding: 16px;
+        overflow-x: auto;
+        font: 12.5px/1.6 var(--mono);
+        color: #e5e7eb;
+      }
+
+      .agent-links {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .agent-links a {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        text-decoration-color: var(--line-strong);
+      }
+
+      .agent-links a:hover {
+        color: var(--accent);
+        text-decoration-color: var(--accent);
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 28px 0 40px;
+        background: var(--surface);
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .foot-inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .foot-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .foot-links a {
+        text-decoration: none;
+      }
+
+      .foot-links a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      /* Responsive */
+      @media (max-width: 860px) {
+        .nav-links {
+          display: none;
+        }
+        .metrics-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .chapters {
+          grid-template-columns: 1fr;
+        }
+        .chapter-btn {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .chapter-btn:last-child {
+          border-bottom: 0;
+        }
+        .paradigm-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .wrap,
+        .wrap-narrow {
+          width: calc(100% - 28px);
+        }
+        .hero {
+          padding: 44px 0 32px;
+        }
+        .paradigm-grid,
+        .gallery-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero-actions .btn {
+          white-space: normal;
+          text-align: center;
+        }
+        .video-overlay-play .play-circle {
+          width: 54px;
+          height: 54px;
+        }
+        .video-badge {
+          top: 10px;
+          right: 10px;
+          font-size: 10px;
+        }
+      }
+    </style>
   </head>
   <body>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 34 34">
-            <path stroke="#7c93ad" stroke-width="2.4" d="M6 7l22 8M6 21l22 8" />
-            <g fill="#00766c">
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="index.html">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 34 34">
+            <path stroke="#6b7280" stroke-width="2.4" d="M6 7l22 8M6 21l22 8" />
+            <g fill="#0f5c4d">
               <circle cx="6" cy="7" r="4.6" />
               <circle cx="6" cy="21" r="4.6" />
             </g>
-            <path fill="#c64d2b" d="M24 11h8v8h-8zm0 14h8v8h-8z" />
+            <path fill="#b84a2a" d="M24 11h8v8h-8zm0 14h8v8h-8z" />
           </svg>
-          <span>Fieldglass</span>
-        </div>
-
-        <nav id="sheetTabs" class="sheet-tabs" aria-label="Workbook sheets"></nav>
-        <button type="button" id="newSheetBtn" class="ghost-btn" title="Add new experiment sheet">+ New</button>
-        <button type="button" id="layoutBtn" class="ghost-btn" title="Compose multi-panel journal figure">Layout</button>
-
-        <div class="spacer"></div>
-
-        <div class="segmented" role="group" aria-label="Audience mode">
-          <button type="button" id="audPeer" aria-pressed="true">Peer</button>
-          <button type="button" id="audSciComm" aria-pressed="false">SciComm</button>
-        </div>
-
-        <button type="button" id="undoBtn" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
-        <button type="button" id="redoBtn" class="icon-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
-        <button type="button" id="saveBtn" class="ghost-btn">Save</button>
-        <button type="button" id="exportBtn" class="primary-btn">Export…</button>
+          <span>Fieldglass Studio</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#explainer">Explainer</a>
+          <a href="#paradigms">Paradigms</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#agents">Wet-Lab &amp; MCP</a>
+          <a href="https://github.com/inventcures/oss-graphpad-prism">GitHub</a>
+        </nav>
+        <div class="nav-spacer"></div>
+        <a class="btn btn-primary btn-sm" href="playground.html?tour=1">Launch Playground →</a>
       </div>
     </header>
 
-    <main class="shell">
-      <div id="statusBar" class="status-bar" role="status" aria-live="polite" hidden></div>
-      <div id="draftBanner" class="draft-banner" hidden>
-        <span>Recovered unsaved local workbook draft.</span>
-        <button type="button" id="restoreDraftBtn">Restore draft</button>
-        <button type="button" id="dismissDraftBtn">Dismiss</button>
-      </div>
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="wrap-narrow">
+          <div class="eyebrow">Open-Source Biostatistics · MIT License</div>
+          <h1>Rigorous science plotting, without the bar-chart traps.</h1>
+          <p class="hero-lead">
+            Fieldglass Studio is an offline-first GraphPad Prism alternative and visual science communication workbench
+            built for life scientists—and operable natively by AI agents via CLI and MCP.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="playground.html?tour=1">Launch Interactive Playground (2-Min Tour) →</a>
+            <a class="btn btn-ghost" href="#explainer">Watch 1:31 Explainer</a>
+          </div>
+          <div class="hero-links">
+            <a href="Fieldglass.html">Download Offline Single-File HTML (362 KB)</a>
+            <a href="Fieldglass.zip">Download Full ZIP</a>
+            <a href="https://github.com/inventcures/oss-graphpad-prism">View Source on GitHub</a>
+          </div>
 
-      <section class="workbench" aria-label="Data and results workbench">
-        <!-- LEFT PANE: Paradigm-aware editable data sheet -->
-        <aside class="pane pane-data" aria-label="Data table">
-          <div class="pane-head">
-            <div class="sheet-title-wrap">
-              <span id="sourceBadge" class="badge-source">Example</span>
-              <input id="sheetTitleInput" class="inline-title" type="text" aria-label="Sheet title" />
+          <div class="metrics-strip" aria-label="Project highlights">
+            <div class="metric">
+              <strong>64 / 64</strong>
+              <span>Automated &amp; math tests</span>
             </div>
-            <div class="pane-head-actions">
-              <select id="examplesSelect" aria-label="Load example dataset">
-                <option value="">Examples…</option>
-                <option value="paired">Paired viability</option>
-                <option value="superplot">SuperPlot (nested)</option>
-                <option value="dose-response">4PL IC50 curves</option>
-                <option value="grouped">Two-way tumor growth</option>
-                <option value="survival">Kaplan-Meier survival</option>
-                <option value="contingency">2×2 Biomarker counts</option>
-                <option value="roc">ROC biomarker</option>
-              </select>
-              <button type="button" id="importBtn" class="small-btn">Import / Paste</button>
+            <div class="metric">
+              <strong>362 KB</strong>
+              <span>Single-file offline app</span>
+            </div>
+            <div class="metric">
+              <strong>6 + 1</strong>
+              <span>Biostatistical paradigms</span>
+            </div>
+            <div class="metric">
+              <strong>10 tools</strong>
+              <span>Zero-dep stdio MCP server</span>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div id="metaStrip" class="meta-strip"></div>
-          <div id="exclusionBar" class="exclusion-bar" hidden></div>
-          <div id="tableScroll" class="table-scroll" tabindex="0" role="region" aria-label="Editable dataset">
-            <table id="dataGrid" class="data-grid" aria-label="Measurements"></table>
-          </div>
-          <div class="pane-foot">
-            <button type="button" id="addRowBtn" class="small-btn">+ Add row</button>
-            <button type="button" id="unitQuickBtn" class="small-btn">Units &amp; labels</button>
-            <span id="saveState" class="save-state">Local · offline</span>
-          </div>
-        </aside>
+      <!-- Substack-style Video Player -->
+      <section id="explainer" class="block">
+        <div class="wrap-narrow">
+          <div class="section-kicker">Visual Explainer · 3Blue1Brown Style</div>
+          <h2>Why honest scientific plotting changes what you discover</h2>
+          <p class="section-sub">
+            A 91-second narrated walkthrough rendered directly from Fieldglass Studio’s real mathematical equations
+            and example datasets—covering pseudoreplication, SuperPlots, log₁₀ 4PL IC50 bounds, and Kaplan-Meier survival.
+          </p>
 
-        <!-- RIGHT PANE: Hero publication canvas + Tier-2 contextual strip -->
-        <section class="pane pane-results" aria-label="Figure and analysis">
-          <div class="context-strip">
-            <div class="tab-group" role="tablist" aria-label="Result view">
-              <button type="button" id="tabFigure" role="tab" aria-selected="true">Figure</button>
-              <button type="button" id="tabAnalysis" role="tab" aria-selected="false">
-                Analysis &amp; Audit <span id="findingCount" class="count-pill" hidden></span>
+          <div class="video-card">
+            <div id="videoStage" class="video-stage">
+              <video
+                id="explainerVideo"
+                controls
+                playsinline
+                preload="metadata"
+                poster="docs/explainer-poster.png"
+              >
+                <source src="docs/fieldglass-explainer.mp4" type="video/mp4" />
+                Your browser does not support HTML5 video. You can <a href="docs/fieldglass-explainer.mp4">download the MP4 directly</a>.
+              </video>
+              <button
+                id="videoPlayOverlay"
+                class="video-overlay-play"
+                type="button"
+                aria-label="Play 1:31 Fieldglass Studio explainer video"
+              >
+                <span class="play-circle">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
               </button>
-              <button type="button" id="tabCode" role="tab" aria-selected="false">Caption &amp; Code</button>
-              <button type="button" id="tabSocratic" role="tab" aria-selected="false">Socratic</button>
+              <div class="video-badge">1:31 · Gemini Sulafat Narration</div>
             </div>
 
-            <div id="quickControls" class="quick-controls">
-              <select id="plotTypeSelect" aria-label="Plot type"></select>
-              <select id="methodSelect" aria-label="Statistical test or model"></select>
-              <button type="button" id="quickActionBtn" class="small-btn" hidden></button>
-              <button type="button" id="cvdBtn" class="small-btn" title="Color-vision deficiency audit">CVD</button>
-              <button type="button" id="customizeBtn" class="small-btn">Customize</button>
+            <div class="video-caption">
+              <span>Rendered via pycairo + ffmpeg · Manim blueprint in <code>video/fieldglass_manim_scene.py</code></span>
+              <span class="video-caption-links">
+                <a href="explainer.html">Theater view</a>
+                <a href="docs/fieldglass-explainer.mp4" download>Download MP4 (3.1 MB)</a>
+              </span>
+            </div>
+
+            <div class="chapters" role="group" aria-label="Jump to video chapter">
+              <button type="button" class="chapter-btn is-active" data-seek="0">
+                <span class="chapter-time">0:00 · 01</span>
+                <span class="chapter-title">The bar chart trap</span>
+              </button>
+              <button type="button" class="chapter-btn" data-seek="18.691">
+                <span class="chapter-time">0:19 · 02</span>
+                <span class="chapter-title">SuperPlots &amp; honest N</span>
+              </button>
+              <button type="button" class="chapter-btn" data-seek="34.062">
+                <span class="chapter-time">0:34 · 03</span>
+                <span class="chapter-title">4PL IC50 in log₁₀ space</span>
+              </button>
+              <button type="button" class="chapter-btn" data-seek="55.593">
+                <span class="chapter-time">0:56 · 04</span>
+                <span class="chapter-title">Kaplan-Meier survival</span>
+              </button>
+              <button type="button" class="chapter-btn" data-seek="67.764">
+                <span class="chapter-time">1:08 · 05</span>
+                <span class="chapter-title">Architecture &amp; MCP</span>
+              </button>
             </div>
           </div>
 
-          <div id="cvdBanner" class="cvd-banner" hidden>
-            <span id="cvdBannerText"></span>
-            <button type="button" id="cvdResetBtn" class="small-btn">Reset to Normal</button>
-            <button type="button" id="cvdFourUpBtn" class="small-btn">4-Up Audit</button>
-          </div>
-
-          <!-- Figure View -->
-          <div id="viewFigure" class="view-panel view-figure">
-            <div id="figureCanvas" class="figure-canvas" role="region" aria-label="Publication figure"></div>
-            <div id="verdictStrip" class="verdict-strip"></div>
-          </div>
-
-          <!-- Analysis & Audit View -->
-          <div id="viewAnalysis" class="view-panel view-scroll" hidden>
-            <div id="methodCard" class="method-card"></div>
-            <div id="findingsList" class="findings-list"></div>
-            <div id="statsTables" class="stats-tables"></div>
-          </div>
-
-          <!-- Caption & Code View -->
-          <div id="viewCode" class="view-panel view-scroll" hidden>
-            <div class="code-toolbar" role="group" aria-label="Output format">
-              <button type="button" data-code="publicText" aria-pressed="true">Plain language</button>
-              <button type="button" data-code="technical" aria-pressed="false">Technical / Methods</button>
-              <button type="button" data-code="rScript" aria-pressed="false">R script</button>
-              <button type="button" data-code="pythonScript" aria-pressed="false">Python script</button>
-              <button type="button" id="copyCodeBtn" class="primary-btn small-btn push">Copy</button>
+          <details class="transcript">
+            <summary>Read full narration transcript (1:31)</summary>
+            <div class="transcript-body">
+              <div class="transcript-row">
+                <time>0:00</time>
+                <p style="margin:0;">Most biology papers summarize experiments with opaque bar charts. Look closer: behind three neat bars sit one hundred and eight cells from just three independent experiments. Treating every cell as independent is pseudoreplication.</p>
+              </div>
+              <div class="transcript-row">
+                <time>0:19</time>
+                <p style="margin:0;">Fieldglass Studio makes SuperPlots effortless. Individual cells stay softly visible and color-coded by experiment, while one-way ANOVA and Tukey intervals test strictly on the three true biological replicates.</p>
+              </div>
+              <div class="transcript-row">
+                <time>0:34</time>
+                <p style="margin:0;">In pharmacology, drug potency spans orders of magnitude. Fieldglass fits four-parameter logistic curves in log-ten space, guaranteeing strictly positive asymmetric IC50 confidence bounds—and uses an extra sum-of-squares F-test to quantify a fourteen-point-three-fold resistance shift.</p>
+              </div>
+              <div class="transcript-row">
+                <time>0:56</time>
+                <p style="margin:0;">For survival studies, Kaplan-Meier curves pair censoring ticks and an aligned number-at-risk table with Greenwood log-log confidence bands that never leak outside zero to one.</p>
+              </div>
+              <div class="transcript-row">
+                <time>1:08</time>
+                <p style="margin:0;">One verified, offline-first engine powers Nature-ready vector figures, Saloni-inspired science communication, a Socratic Reviewer, and a zero-dependency MCP server for AI agents. Try Fieldglass Studio right in your browser.</p>
+              </div>
             </div>
-            <pre id="codeOutput" class="code-output"></pre>
-          </div>
+          </details>
+        </div>
+      </section>
 
-          <!-- Socratic Reviewer View -->
-          <div id="viewSocratic" class="view-panel view-scroll" hidden>
-            <pre id="skillMap" class="skill-map"></pre>
-            <div id="socraticCard" class="socratic-card"></div>
+      <!-- 6-Paradigm Deep Links -->
+      <section id="paradigms" class="block">
+        <div class="wrap">
+          <div class="section-kicker">Interactive Playground · Zero Install</div>
+          <h2>Open any statistical paradigm directly</h2>
+          <p class="section-sub">
+            Every card opens a live, editable dataset in your browser with automatic assumption audits,
+            Peer / SciComm figure modes, exact R &amp; Python reproduction scripts, and Nature-sized SVG export.
+          </p>
+
+          <div class="paradigm-grid">
+            <a class="paradigm-card" href="playground.html?example=superplot">
+              <span class="paradigm-tag">Nested Replicates</span>
+              <h3>SuperPlot &amp; One-Way ANOVA</h3>
+              <p>Shows every technical cell softly in the background while testing Tukey / Dunnett / Holm-Šídák strictly on biological replicate means.</p>
+              <span class="paradigm-cta">Open SuperPlot →</span>
+            </a>
+
+            <a class="paradigm-card" href="playground.html?example=dose-response">
+              <span class="paradigm-tag">Nonlinear Regression</span>
+              <h3>4PL / 5PL Dose-Response</h3>
+              <p>Levenberg-Marquardt fitting in log₁₀ space with strictly positive asymmetric IC50 CIs and extra sum-of-squares F-tests for resistance shifts.</p>
+              <span class="paradigm-cta">Open IC50 Curves →</span>
+            </a>
+
+            <a class="paradigm-card" href="playground.html?example=survival">
+              <span class="paradigm-tag">Time-to-Event</span>
+              <h3>Kaplan-Meier Survival</h3>
+              <p>Censoring ticks, aligned number-at-risk tables, Greenwood log-log 95% CIs bounded in [0, 1], Log-rank, Gehan-Breslow, and Mantel-Haenszel HR.</p>
+              <span class="paradigm-cta">Open Survival →</span>
+            </a>
+
+            <a class="paradigm-card" href="playground.html?example=grouped">
+              <span class="paradigm-tag">Factorial Design</span>
+              <h3>Two-Way Tumor Growth</h3>
+              <p>Type III unweighted cell-means two-way ANOVA handling unbalanced cohorts cleanly, paired with longitudinal ribbon summaries.</p>
+              <span class="paradigm-cta">Open Two-Way →</span>
+            </a>
+
+            <a class="paradigm-card" href="playground.html?example=contingency">
+              <span class="paradigm-tag">Categorical Counts</span>
+              <h3>2×2 Fisher &amp; R×C χ²</h3>
+              <p>Exact Fisher test with odds ratios, relative risk, and Wilson confidence intervals for biomarker response tables.</p>
+              <span class="paradigm-cta">Open Contingency →</span>
+            </a>
+
+            <a class="paradigm-card" href="playground.html?example=roc">
+              <span class="paradigm-tag">Diagnostic Accuracy</span>
+              <h3>ROC Curve &amp; DeLong AUC</h3>
+              <p>Exact ROC curve with Youden J optimal cutoff, sensitivity/specificity trade-off, and DeLong confidence interval for AUC.</p>
+              <span class="paradigm-cta">Open ROC →</span>
+            </a>
           </div>
-        </section>
+          <p class="paradigm-extra">
+            Also included: <a href="playground.html?example=paired">Paired viability (Welch, Student, Paired t, Mann-Whitney, Wilcoxon)</a>
+            — or paste straight from Excel, qPCR ΔΔCt, 96-well plates, or GraphPad Prism <code>.pzfx</code> files.
+          </p>
+        </div>
+      </section>
+
+      <!-- Visual Gallery -->
+      <section id="gallery" class="block">
+        <div class="wrap">
+          <div class="section-kicker">Design Language · Impeccable Minimalist</div>
+          <h2>Built for clarity under peer review</h2>
+          <p class="section-sub">
+            High-key paper surfaces, carbon ink hierarchy, single optical teal accent, tabular numerals,
+            and Machado (2009) color-vision simulation—keeping figures indistinguishable from hand-crafted journal art.
+          </p>
+
+          <div class="gallery-grid">
+            <figure class="gallery-item">
+              <img src="docs/workbench.png" alt="Fieldglass Studio split-pane workbench showing editable paired dataset and publication SVG plot" loading="lazy" />
+              <figcaption><strong>Split-pane workbench.</strong> Live editable table paired with a publication-ready SVG canvas and one-click Peer / SciComm chrome.</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="docs/superplot.png" alt="SuperPlot figure separating individual technical cells from biological replicate means with Tukey brackets" loading="lazy" />
+              <figcaption><strong>SuperPlots without boilerplate.</strong> Background cells stay color-coded by experiment while statistics honor the true unit of replication.</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="docs/dose-response.png" alt="Dual 4PL dose-response IC50 curves comparing wild-type and resistant mutant lines" loading="lazy" />
+              <figcaption><strong>4PL IC50 potency shift.</strong> Asymmetric log₁₀ confidence intervals and extra sum-of-squares F-test in real time.</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="docs/survival-scicomm.png" alt="Kaplan-Meier survival curve in SciComm mode with active headline and how-to-read guide" loading="lazy" />
+              <figcaption><strong>Saloni-inspired SciComm mode.</strong> Plain-language headlines, reading guides, and aligned number-at-risk tables without altering Peer output.</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="docs/guided-tour.png" alt="Non-blocking floating guided tour card walking through an AURK-47 cancer pharmacology study" loading="lazy" />
+              <figcaption><strong>7-step interactive tour.</strong> Learn the workflow inside a realistic cancer pharmacology mini-study with live edit deltas.</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="docs/layout-composer.png" alt="Multi-panel journal figure composer arranging panels to Nature 183mm double-column width" loading="lazy" />
+              <figcaption><strong>Multi-panel composer.</strong> Assemble Nature, Cell, and Science column-width SVGs with automatic a/b/c panel labels.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dual Audience: Wet-lab & AI Agents -->
+      <section id="agents" class="block">
+        <div class="wrap">
+          <div class="section-kicker">Human + Agent Interoperable</div>
+          <h2>Designed for bench biologists and autonomous agents</h2>
+          <p class="section-sub">
+            The exact same pure-ESM statistical engine drives the browser UI, the offline single-file bundle,
+            the CLI, the HTTP API, and a zero-dependency stdio MCP server.
+          </p>
+
+          <div class="split">
+            <ul class="feature-list">
+              <li>
+                <strong>No coding required</strong>
+                Open <code>Fieldglass.html</code> offline or use the hosted playground. Paste straight from Excel, Google Sheets, qPCR exports, 96-well plates, or GraphPad Prism <code>.pzfx</code>.
+              </li>
+              <li>
+                <strong>Data-hygiene safeguards</strong>
+                Flags Excel gene-date mangling (<code>1-Mar</code> → <code>MARCHF1</code>), European decimal commas, trimming collisions, and non-numeric sentinels (<code>BLQ</code>, <code>ND</code>, <code>OVRFLW</code>) without destroying raw values.
+              </li>
+              <li>
+                <strong>Peer &amp; SciComm modes</strong>
+                Switch between understated journal aesthetics and plain-language headlines inspired by Saloni’s guide to data visualization. Vector exports automatically strip unit IDs for privacy.
+              </li>
+              <li>
+                <strong>Socratic Reviewer</strong>
+                Checks your assumptions and asks data-grounded probing questions before a reviewer does—paired with a Jane Street–style skill map across statistical rigor.
+              </li>
+            </ul>
+
+            <div>
+              <div class="code-panel">
+                <div class="code-panel-head">
+                  <span>MCP &amp; CLI Quickstart</span>
+                  <span>Zero external runtime deps</span>
+                </div>
+                <pre><code># Run the stdio MCP server (10 fieldglass_* tools)
+node bin/fieldglass-mcp.js
+
+# Or add to Claude Desktop / Cursor / Codex mcpServers
+{
+  "mcpServers": {
+    "fieldglass": {
+      "command": "node",
+      "args": ["/path/to/oss-graphpad-prism/bin/fieldglass-mcp.js"]
+    }
+  }
+}
+
+# Headless CLI analysis (returns verified JSON)
+node bin/fieldglass.js analyze --example dose-response</code></pre>
+              </div>
+              <div class="agent-links">
+                <a href="llms.txt">llms.txt (Agent Index)</a>
+                <a href="docs/AGENT_INTEGRATION.md">Agent &amp; MCP Docs</a>
+                <a href="docs/HCI_DESIGN.md">HCI &amp; Usability Notes</a>
+                <a href="docs/socratic-design-audit.md">Socratic Design Audit</a>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
-    <!-- Non-blocking Customize & SciComm Overlay Drawer -->
-    <aside id="customizeDrawer" class="drawer" aria-label="Customize figure" hidden>
-      <div class="drawer-head">
-        <h2>Customize &amp; SciComm</h2>
-        <button type="button" id="closeDrawerBtn" class="icon-btn" aria-label="Close">×</button>
+    <footer>
+      <div class="wrap foot-inner">
+        <span>Fieldglass Studio · MIT Open Source · Offline-first, zero telemetry.</span>
+        <nav class="foot-links" aria-label="Footer">
+          <a href="playground.html?tour=1">Playground</a>
+          <a href="explainer.html">Explainer</a>
+          <a href="Fieldglass.html">Offline HTML</a>
+          <a href="README.md">README</a>
+          <a href="https://github.com/inventcures/oss-graphpad-prism">GitHub</a>
+        </nav>
       </div>
-      <div class="drawer-body">
-        <div class="field-group">
-          <label>Colorblind-safe palette
-            <select id="paletteSelect">
-              <option value="fieldglass">Fieldglass (Teal / Rust)</option>
-              <option value="okabe-ito">Okabe-Ito (Classic CVD-safe)</option>
-              <option value="tol-bright">Paul Tol Bright</option>
-              <option value="tol-vibrant">Paul Tol Vibrant</option>
-              <option value="monochrome">Monochrome Print</option>
-            </select>
-          </label>
-          <label>Error bar / interval
-            <select id="errorBarSelect">
-              <option value="ci95">95% Confidence Interval</option>
-              <option value="sd">Standard Deviation (SD)</option>
-              <option value="sem">Standard Error (SEM)</option>
-              <option value="iqr">Median &amp; IQR</option>
-            </select>
-          </label>
-          <label>P-value brackets
-            <select id="bracketSelect">
-              <option value="exact">Exact P values</option>
-              <option value="stars">Significance stars (* / ns)</option>
-              <option value="off">Hidden</option>
-            </select>
-          </label>
-          <label>Journal column preset
-            <select id="presetSelect">
-              <option value="nature-1col">Nature · 89 mm (single col)</option>
-              <option value="nature-2col">Nature · 183 mm (double col)</option>
-              <option value="cell-1col">Cell · 85 mm (single col)</option>
-              <option value="cell-2col">Cell · 174 mm (double col)</option>
-              <option value="science-1col">Science · 57 mm (single col)</option>
-              <option value="science-2col">Science · 184 mm (double col)</option>
-              <option value="fieldglass-wide">Fieldglass · 175 mm</option>
-              <option value="slide-16x9">Slide 16:9 · 254 mm</option>
-            </select>
-          </label>
-          <label class="check-row"><input type="checkbox" id="showCICheck" /> Show 95% confidence ribbons</label>
-          <label class="check-row"><input type="checkbox" id="showRiskCheck" /> Show survival number-at-risk table</label>
-          <label class="check-row"><input type="checkbox" id="logXCheck" /> Log10 X-axis labels (10ⁿ)</label>
-        </div>
+    </footer>
 
-        <hr />
-        <h3>SciComm / Lay Overlay (does not alter Peer mode)</h3>
-        <div class="field-group">
-          <label>Active-claim headline
-            <input type="text" id="scicommHeadline" placeholder="Auto-drafted from result…" />
-          </label>
-          <label>Subtitle (metric, units, sample size)
-            <input type="text" id="scicommSubtitle" placeholder="Auto-drafted…" />
-          </label>
-          <label class="check-row"><input type="checkbox" id="showGuideCheck" /> Show "How to read this chart"</label>
-          <label>Source &amp; methods footer
-            <input type="text" id="scicommFooter" placeholder="Optional citation or cohort note" />
-          </label>
-          <div id="aliasInputs" class="alias-inputs"></div>
-        </div>
-      </div>
-    </aside>
+    <script>
+      (() => {
+        const video = document.getElementById("explainerVideo");
+        const stage = document.getElementById("videoStage");
+        const overlay = document.getElementById("videoPlayOverlay");
+        const chapters = Array.from(document.querySelectorAll(".chapter-btn"));
 
-    <!-- Visual Experiment Picker Modal (6 SVG micro-thumbnail cards) -->
-    <dialog id="pickerDialog" class="modal modal-wide" aria-labelledby="pickerHeading">
-      <div class="modal-head">
-        <div>
-          <h2 id="pickerHeading">Which picture looks like your experiment?</h2>
-          <p class="muted">Pick a starting layout — you can edit values or import your own file right after.</p>
-        </div>
-        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
-      </div>
-      <div id="pickerGrid" class="picker-grid"></div>
-      <div class="modal-foot">
-        <span class="muted">Already copied data from Excel or a plate reader?</span>
-        <button type="button" id="pickerImportBtn" class="primary-btn small-btn">Paste / Import directly →</button>
-      </div>
-    </dialog>
+        if (!video || !stage || !overlay) return;
 
-    <!-- Poka-Yoke Import Preview Modal -->
-    <dialog id="importDialog" class="modal modal-wide" aria-labelledby="importHeading">
-      <div class="modal-head">
-        <h2 id="importHeading">Import or paste lab data</h2>
-        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
-      </div>
-      <div class="import-body">
-        <label class="file-drop">Open CSV, TSV, Prism <code>.pzfx</code>, JSON (v1/v2), or instrument export
-          <input type="file" id="importFile" accept=".csv,.tsv,.txt,.json,.pzfx,.xml" />
-        </label>
-        <textarea id="importPaste" rows="5" placeholder="Paste straight from Excel, Google Sheets, Prism, qPCR, or a 96-well plate…"></textarea>
-        <div class="import-opts">
-          <label>Decimal format
-            <select id="decimalSelect">
-              <option value="auto">Auto-detect</option>
-              <option value="dot">Dot decimal (1,234.5)</option>
-              <option value="comma">Comma decimal (42,8)</option>
-            </select>
-          </label>
-          <label class="check-row"><input type="checkbox" id="importPairedCheck" /> Same donors/samples (paired)</label>
-          <label class="check-row"><input type="checkbox" id="importSuperPlotCheck" /> 4th column is bio replicate (SuperPlot)</label>
-        </div>
-        <div id="hygienePills" class="hygiene-pills"></div>
-        <div id="importPreview" class="import-preview"></div>
-        <div id="importError" class="inline-alert" role="alert"></div>
-      </div>
-      <div class="modal-foot">
-        <span class="muted">Current sheets stay safe — Undo restores previous state.</span>
-        <button type="button" class="close-modal ghost-btn">Cancel</button>
-        <button type="button" id="importApplyBtn" class="primary-btn" disabled>Add as Sheet</button>
-      </div>
-    </dialog>
+        const starts = chapters.map((btn) => Number(btn.dataset.seek));
 
-    <!-- CVD 4-Up Audit Modal -->
-    <dialog id="cvdDialog" class="modal modal-wide" aria-labelledby="cvdHeading">
-      <div class="modal-head">
-        <h2 id="cvdHeading">Color-Vision &amp; Grayscale Audit (Machado 2009)</h2>
-        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
-      </div>
-      <div id="cvdGrid" class="cvd-grid"></div>
-    </dialog>
+        function setActiveChapter(time) {
+          let activeIdx = 0;
+          for (let i = 0; i < starts.length; i++) {
+            if (time + 0.15 >= starts[i]) activeIdx = i;
+          }
+          chapters.forEach((btn, i) => {
+            btn.classList.toggle("is-active", i === activeIdx);
+          });
+        }
 
-    <!-- Multi-Panel Figure Composer Modal -->
-    <dialog id="layoutDialog" class="modal modal-wide" aria-labelledby="layoutHeading">
-      <div class="modal-head">
-        <h2 id="layoutHeading">Multi-Panel Figure Composer</h2>
-        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
-      </div>
-      <div class="layout-controls">
-        <label>Grid
-          <select id="layoutGridSelect">
-            <option value="1+2">1+2 (2 top, 1 wide bottom)</option>
-            <option value="1x2">1×2 (side by side)</option>
-            <option value="2x1">2×1 (stacked)</option>
-            <option value="2x2">2×2 (four panels)</option>
-          </select>
-        </label>
-        <label>Journal width
-          <select id="layoutPresetSelect">
-            <option value="nature-2col">Nature · 183 mm</option>
-            <option value="cell-2col">Cell · 174 mm</option>
-            <option value="science-2col">Science · 184 mm</option>
-            <option value="fieldglass-wide">Fieldglass · 175 mm</option>
-          </select>
-        </label>
-        <label>Labels
-          <select id="layoutLabelSelect">
-            <option value="lower">a, b, c (Nature)</option>
-            <option value="upper">A, B, C (Cell / Science)</option>
-          </select>
-        </label>
-        <button type="button" id="exportLayoutSvgBtn" class="primary-btn small-btn push">Download Layout SVG</button>
-      </div>
-      <div id="layoutPreview" class="layout-preview"></div>
-    </dialog>
+        overlay.addEventListener("click", () => {
+          video.play().catch(() => {});
+        });
 
-    <!-- Privacy-Partitioned Export Modal -->
-    <dialog id="exportDialog" class="modal" aria-labelledby="exportHeading">
-      <div class="modal-head">
-        <h2 id="exportHeading">Export figure, code, or project</h2>
-        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
-      </div>
-      <p class="muted">Active mode: <strong id="exportModeNote">Peer</strong> · Vector exports strip unit IDs and tooltips automatically.</p>
-      <h3>Shareable · Without unit IDs</h3>
-      <div class="export-grid">
-        <button type="button" data-exp="svg"><strong>SVG Vector</strong><span>Illustrator / journal ready</span></button>
-        <button type="button" data-exp="png"><strong>PNG High-DPI</strong><span>Slides &amp; talks (2400px+)</span></button>
-        <button type="button" data-exp="r"><strong>R Script</strong><span>ID-free reproduction</span></button>
-        <button type="button" data-exp="python"><strong>Python Script</strong><span>ID-free SciPy check</span></button>
-        <button type="button" data-exp="pzfx"><strong>Prism (.pzfx)</strong><span>Open in GraphPad Prism</span></button>
-        <button type="button" data-exp="html"><strong>HTML Report</strong><span>Captions + SVG (ID-free)</span></button>
-      </div>
-      <h3>Private Archive · Includes raw rows / IDs</h3>
-      <div class="export-grid">
-        <button type="button" data-exp="json"><strong>Workbook JSON (v2)</strong><span>All sheets &amp; layouts</span></button>
-        <button type="button" data-exp="csv"><strong>CSV Data</strong><span>Spreadsheet export</span></button>
-      </div>
-      <div id="exportError" class="inline-alert" role="alert"></div>
-    </dialog>
+        video.addEventListener("play", () => stage.classList.add("is-playing"));
+        video.addEventListener("pause", () => stage.classList.remove("is-playing"));
+        video.addEventListener("ended", () => stage.classList.remove("is-playing"));
+        video.addEventListener("timeupdate", () => setActiveChapter(video.currentTime));
+
+        chapters.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = Number(btn.dataset.seek);
+            video.currentTime = target;
+            setActiveChapter(target);
+            video.play().catch(() => {});
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

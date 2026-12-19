@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fieldglass Studio · Open-Source Scientific Graphing & Biostatistics</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 34 34">
+            <path stroke="#7c93ad" stroke-width="2.4" d="M6 7l22 8M6 21l22 8" />
+            <g fill="#00766c">
+              <circle cx="6" cy="7" r="4.6" />
+              <circle cx="6" cy="21" r="4.6" />
+            </g>
+            <path fill="#c64d2b" d="M24 11h8v8h-8zm0 14h8v8h-8z" />
+          </svg>
+          <span>Fieldglass</span>
+        </div>
+
+        <nav id="sheetTabs" class="sheet-tabs" aria-label="Workbook sheets"></nav>
+        <button type="button" id="newSheetBtn" class="ghost-btn" title="Add new experiment sheet">+ New</button>
+        <button type="button" id="layoutBtn" class="ghost-btn" title="Compose multi-panel journal figure">Layout</button>
+        <button type="button" id="tourBtn" class="ghost-btn" title="Take the 2-minute interactive guided tour">Tour</button>
+
+        <div class="spacer"></div>
+
+        <div class="segmented" role="group" aria-label="Audience mode">
+          <button type="button" id="audPeer" aria-pressed="true">Peer</button>
+          <button type="button" id="audSciComm" aria-pressed="false">SciComm</button>
+        </div>
+
+        <button type="button" id="undoBtn" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button type="button" id="redoBtn" class="icon-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+        <button type="button" id="saveBtn" class="ghost-btn">Save</button>
+        <button type="button" id="exportBtn" class="primary-btn">Export…</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div id="tourWelcome" class="tour-welcome" hidden>
+        <span><strong>Playground:</strong> Explore a 2-min cancer pharmacology study, watch the 1:31 explainer, or paste your own Excel/Prism data.</span>
+        <div class="tour-welcome-actions">
+          <a href="explainer.html" class="ghost-btn small-btn" style="text-decoration:none;display:inline-flex;align-items:center;">Watch 1:31 Explainer</a>
+          <button type="button" id="welcomeStartTourBtn" class="primary-btn small-btn">Start 2-min Tour</button>
+          <button type="button" id="welcomeDismissBtn" class="ghost-btn small-btn">Dismiss</button>
+        </div>
+      </div>
+      <div id="statusBar" class="status-bar" role="status" aria-live="polite" hidden></div>
+      <div id="draftBanner" class="draft-banner" hidden>
+        <span>Recovered unsaved local workbook draft.</span>
+        <button type="button" id="restoreDraftBtn">Restore draft</button>
+        <button type="button" id="dismissDraftBtn">Dismiss</button>
+      </div>
+
+      <section class="workbench" aria-label="Data and results workbench">
+        <!-- LEFT PANE: Paradigm-aware editable data sheet -->
+        <aside class="pane pane-data" aria-label="Data table">
+          <div class="pane-head">
+            <div class="sheet-title-wrap">
+              <span id="sourceBadge" class="badge-source">Example</span>
+              <input id="sheetTitleInput" class="inline-title" type="text" aria-label="Sheet title" />
+            </div>
+            <div class="pane-head-actions">
+              <select id="examplesSelect" aria-label="Load example dataset">
+                <option value="">Examples…</option>
+                <option value="paired">Paired viability</option>
+                <option value="superplot">SuperPlot (nested)</option>
+                <option value="dose-response">4PL IC50 curves</option>
+                <option value="grouped">Two-way tumor growth</option>
+                <option value="survival">Kaplan-Meier survival</option>
+                <option value="contingency">2×2 Biomarker counts</option>
+                <option value="roc">ROC biomarker</option>
+              </select>
+              <button type="button" id="importBtn" class="small-btn">Import / Paste</button>
+            </div>
+          </div>
+
+          <div id="metaStrip" class="meta-strip"></div>
+          <div id="exclusionBar" class="exclusion-bar" hidden></div>
+          <div id="tableScroll" class="table-scroll" tabindex="0" role="region" aria-label="Editable dataset">
+            <table id="dataGrid" class="data-grid" aria-label="Measurements"></table>
+          </div>
+          <div class="pane-foot">
+            <button type="button" id="addRowBtn" class="small-btn">+ Add row</button>
+            <button type="button" id="unitQuickBtn" class="small-btn">Units &amp; labels</button>
+            <span id="saveState" class="save-state">Local · offline</span>
+          </div>
+        </aside>
+
+        <!-- RIGHT PANE: Hero publication canvas + Tier-2 contextual strip -->
+        <section class="pane pane-results" aria-label="Figure and analysis">
+          <div class="context-strip">
+            <div class="tab-group" role="tablist" aria-label="Result view">
+              <button type="button" id="tabFigure" role="tab" aria-selected="true">Figure</button>
+              <button type="button" id="tabAnalysis" role="tab" aria-selected="false">
+                Analysis &amp; Audit <span id="findingCount" class="count-pill" hidden></span>
+              </button>
+              <button type="button" id="tabCode" role="tab" aria-selected="false">Caption &amp; Code</button>
+              <button type="button" id="tabSocratic" role="tab" aria-selected="false">Socratic</button>
+            </div>
+
+            <div id="quickControls" class="quick-controls">
+              <select id="plotTypeSelect" aria-label="Plot type"></select>
+              <select id="methodSelect" aria-label="Statistical test or model"></select>
+              <button type="button" id="quickActionBtn" class="small-btn" hidden></button>
+              <button type="button" id="cvdBtn" class="small-btn" title="Color-vision deficiency audit">CVD</button>
+              <button type="button" id="customizeBtn" class="small-btn">Customize</button>
+            </div>
+          </div>
+
+          <div id="cvdBanner" class="cvd-banner" hidden>
+            <span id="cvdBannerText"></span>
+            <button type="button" id="cvdResetBtn" class="small-btn">Reset to Normal</button>
+            <button type="button" id="cvdFourUpBtn" class="small-btn">4-Up Audit</button>
+          </div>
+
+          <!-- Figure View -->
+          <div id="viewFigure" class="view-panel view-figure">
+            <div id="figureCanvas" class="figure-canvas" role="region" aria-label="Publication figure"></div>
+            <div id="verdictStrip" class="verdict-strip"></div>
+          </div>
+
+          <!-- Analysis & Audit View -->
+          <div id="viewAnalysis" class="view-panel view-scroll" hidden>
+            <div id="methodCard" class="method-card"></div>
+            <div id="findingsList" class="findings-list"></div>
+            <div id="statsTables" class="stats-tables"></div>
+          </div>
+
+          <!-- Caption & Code View -->
+          <div id="viewCode" class="view-panel view-scroll" hidden>
+            <div class="code-toolbar" role="group" aria-label="Output format">
+              <button type="button" data-code="publicText" aria-pressed="true">Plain language</button>
+              <button type="button" data-code="technical" aria-pressed="false">Technical / Methods</button>
+              <button type="button" data-code="rScript" aria-pressed="false">R script</button>
+              <button type="button" data-code="pythonScript" aria-pressed="false">Python script</button>
+              <button type="button" id="copyCodeBtn" class="primary-btn small-btn push">Copy</button>
+            </div>
+            <pre id="codeOutput" class="code-output"></pre>
+          </div>
+
+          <!-- Socratic Reviewer View -->
+          <div id="viewSocratic" class="view-panel view-scroll" hidden>
+            <pre id="skillMap" class="skill-map"></pre>
+            <div id="socraticCard" class="socratic-card"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Non-blocking Floating Guided Tour Card -->
+    <aside id="tourCard" class="tour-card" aria-label="Interactive guided tour" hidden>
+      <div class="tour-card-head">
+        <span id="tourBadge" class="tour-badge"></span>
+        <button type="button" id="tourCloseBtn" class="icon-btn" aria-label="Close tour">×</button>
+      </div>
+      <h3 id="tourTitle"></h3>
+      <p id="tourBody"></p>
+      <button type="button" id="tourActionBtn" class="small-btn tour-action-btn" hidden></button>
+      <div class="tour-card-foot">
+        <button type="button" id="tourPrevBtn" class="ghost-btn small-btn">← Back</button>
+        <div id="tourDots" class="tour-dots" aria-label="Tour steps"></div>
+        <button type="button" id="tourNextBtn" class="primary-btn small-btn">Next →</button>
+      </div>
+    </aside>
+
+    <!-- Non-blocking Customize & SciComm Overlay Drawer -->
+    <aside id="customizeDrawer" class="drawer" aria-label="Customize figure" hidden>
+      <div class="drawer-head">
+        <h2>Customize &amp; SciComm</h2>
+        <button type="button" id="closeDrawerBtn" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="field-group">
+          <label>Colorblind-safe palette
+            <select id="paletteSelect">
+              <option value="fieldglass">Fieldglass (Teal / Rust)</option>
+              <option value="okabe-ito">Okabe-Ito (Classic CVD-safe)</option>
+              <option value="tol-bright">Paul Tol Bright</option>
+              <option value="tol-vibrant">Paul Tol Vibrant</option>
+              <option value="monochrome">Monochrome Print</option>
+            </select>
+          </label>
+          <label>Error bar / interval
+            <select id="errorBarSelect">
+              <option value="ci95">95% Confidence Interval</option>
+              <option value="sd">Standard Deviation (SD)</option>
+              <option value="sem">Standard Error (SEM)</option>
+              <option value="iqr">Median &amp; IQR</option>
+            </select>
+          </label>
+          <label>P-value brackets
+            <select id="bracketSelect">
+              <option value="exact">Exact P values</option>
+              <option value="stars">Significance stars (* / ns)</option>
+              <option value="off">Hidden</option>
+            </select>
+          </label>
+          <label>Journal column preset
+            <select id="presetSelect">
+              <option value="nature-1col">Nature · 89 mm (single col)</option>
+              <option value="nature-2col">Nature · 183 mm (double col)</option>
+              <option value="cell-1col">Cell · 85 mm (single col)</option>
+              <option value="cell-2col">Cell · 174 mm (double col)</option>
+              <option value="science-1col">Science · 57 mm (single col)</option>
+              <option value="science-2col">Science · 184 mm (double col)</option>
+              <option value="fieldglass-wide">Fieldglass · 175 mm</option>
+              <option value="slide-16x9">Slide 16:9 · 254 mm</option>
+            </select>
+          </label>
+          <label class="check-row"><input type="checkbox" id="showCICheck" /> Show 95% confidence ribbons</label>
+          <label class="check-row"><input type="checkbox" id="showRiskCheck" /> Show survival number-at-risk table</label>
+          <label class="check-row"><input type="checkbox" id="logXCheck" /> Log10 X-axis labels (10ⁿ)</label>
+        </div>
+
+        <hr />
+        <h3>SciComm / Lay Overlay (does not alter Peer mode)</h3>
+        <div class="field-group">
+          <label>Active-claim headline
+            <input type="text" id="scicommHeadline" placeholder="Auto-drafted from result…" />
+          </label>
+          <label>Subtitle (metric, units, sample size)
+            <input type="text" id="scicommSubtitle" placeholder="Auto-drafted…" />
+          </label>
+          <label class="check-row"><input type="checkbox" id="showGuideCheck" /> Show "How to read this chart"</label>
+          <label>Source &amp; methods footer
+            <input type="text" id="scicommFooter" placeholder="Optional citation or cohort note" />
+          </label>
+          <div id="aliasInputs" class="alias-inputs"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Visual Experiment Picker Modal (6 SVG micro-thumbnail cards) -->
+    <dialog id="pickerDialog" class="modal modal-wide" aria-labelledby="pickerHeading">
+      <div class="modal-head">
+        <div>
+          <h2 id="pickerHeading">Which picture looks like your experiment?</h2>
+          <p class="muted">Pick a starting layout — you can edit values or import your own file right after.</p>
+        </div>
+        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
+      </div>
+      <div id="pickerGrid" class="picker-grid"></div>
+      <div class="modal-foot">
+        <span class="muted">Already copied data from Excel or a plate reader?</span>
+        <button type="button" id="pickerImportBtn" class="primary-btn small-btn">Paste / Import directly →</button>
+      </div>
+    </dialog>
+
+    <!-- Poka-Yoke Import Preview Modal -->
+    <dialog id="importDialog" class="modal modal-wide" aria-labelledby="importHeading">
+      <div class="modal-head">
+        <h2 id="importHeading">Import or paste lab data</h2>
+        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
+      </div>
+      <div class="import-body">
+        <label class="file-drop">Open CSV, TSV, Prism <code>.pzfx</code>, JSON (v1/v2), or instrument export
+          <input type="file" id="importFile" accept=".csv,.tsv,.txt,.json,.pzfx,.xml" />
+        </label>
+        <textarea id="importPaste" rows="5" placeholder="Paste straight from Excel, Google Sheets, Prism, qPCR, or a 96-well plate…"></textarea>
+        <div class="import-opts">
+          <label>Decimal format
+            <select id="decimalSelect">
+              <option value="auto">Auto-detect</option>
+              <option value="dot">Dot decimal (1,234.5)</option>
+              <option value="comma">Comma decimal (42,8)</option>
+            </select>
+          </label>
+          <label class="check-row"><input type="checkbox" id="importPairedCheck" /> Same donors/samples (paired)</label>
+          <label class="check-row"><input type="checkbox" id="importSuperPlotCheck" /> 4th column is bio replicate (SuperPlot)</label>
+        </div>
+        <div id="hygienePills" class="hygiene-pills"></div>
+        <div id="importPreview" class="import-preview"></div>
+        <div id="importError" class="inline-alert" role="alert"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="muted">Current sheets stay safe — Undo restores previous state.</span>
+        <button type="button" class="close-modal ghost-btn">Cancel</button>
+        <button type="button" id="importApplyBtn" class="primary-btn" disabled>Add as Sheet</button>
+      </div>
+    </dialog>
+
+    <!-- CVD 4-Up Audit Modal -->
+    <dialog id="cvdDialog" class="modal modal-wide" aria-labelledby="cvdHeading">
+      <div class="modal-head">
+        <h2 id="cvdHeading">Color-Vision &amp; Grayscale Audit (Machado 2009)</h2>
+        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
+      </div>
+      <div id="cvdGrid" class="cvd-grid"></div>
+    </dialog>
+
+    <!-- Multi-Panel Figure Composer Modal -->
+    <dialog id="layoutDialog" class="modal modal-wide" aria-labelledby="layoutHeading">
+      <div class="modal-head">
+        <h2 id="layoutHeading">Multi-Panel Figure Composer</h2>
+        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
+      </div>
+      <div class="layout-controls">
+        <label>Grid
+          <select id="layoutGridSelect">
+            <option value="1+2">1+2 (2 top, 1 wide bottom)</option>
+            <option value="1x2">1×2 (side by side)</option>
+            <option value="2x1">2×1 (stacked)</option>
+            <option value="2x2">2×2 (four panels)</option>
+          </select>
+        </label>
+        <label>Journal width
+          <select id="layoutPresetSelect">
+            <option value="nature-2col">Nature · 183 mm</option>
+            <option value="cell-2col">Cell · 174 mm</option>
+            <option value="science-2col">Science · 184 mm</option>
+            <option value="fieldglass-wide">Fieldglass · 175 mm</option>
+          </select>
+        </label>
+        <label>Labels
+          <select id="layoutLabelSelect">
+            <option value="lower">a, b, c (Nature)</option>
+            <option value="upper">A, B, C (Cell / Science)</option>
+          </select>
+        </label>
+        <button type="button" id="exportLayoutSvgBtn" class="primary-btn small-btn push">Download Layout SVG</button>
+      </div>
+      <div id="layoutPreview" class="layout-preview"></div>
+    </dialog>
+
+    <!-- Privacy-Partitioned Export Modal -->
+    <dialog id="exportDialog" class="modal" aria-labelledby="exportHeading">
+      <div class="modal-head">
+        <h2 id="exportHeading">Export figure, code, or project</h2>
+        <button type="button" class="close-modal icon-btn" aria-label="Close">×</button>
+      </div>
+      <p class="muted">Active mode: <strong id="exportModeNote">Peer</strong> · Vector exports strip unit IDs and tooltips automatically.</p>
+      <h3>Shareable · Without unit IDs</h3>
+      <div class="export-grid">
+        <button type="button" data-exp="svg"><strong>SVG Vector</strong><span>Illustrator / journal ready</span></button>
+        <button type="button" data-exp="png"><strong>PNG High-DPI</strong><span>Slides &amp; talks (2400px+)</span></button>
+        <button type="button" data-exp="r"><strong>R Script</strong><span>ID-free reproduction</span></button>
+        <button type="button" data-exp="python"><strong>Python Script</strong><span>ID-free SciPy check</span></button>
+        <button type="button" data-exp="pzfx"><strong>Prism (.pzfx)</strong><span>Open in GraphPad Prism</span></button>
+        <button type="button" data-exp="html"><strong>HTML Report</strong><span>Captions + SVG (ID-free)</span></button>
+      </div>
+      <h3>Private Archive · Includes raw rows / IDs</h3>
+      <div class="export-grid">
+        <button type="button" data-exp="json"><strong>Workbook JSON (v2)</strong><span>All sheets &amp; layouts</span></button>
+        <button type="button" data-exp="csv"><strong>CSV Data</strong><span>Spreadsheet export</span></button>
+      </div>
+      <div id="exportError" class="inline-alert" role="alert"></div>
+    </dialog>
+  </body>
+</html>

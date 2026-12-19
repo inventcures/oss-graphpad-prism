@@ -68,6 +68,20 @@ try {
   await page.waitForSelector("#cvdBanner:not([hidden])");
   await page.click("#cvdResetBtn");
 
+  // Check Welcome Banner & all 7 Guided Tour steps
+  await page.waitForSelector("#tourWelcome:not([hidden])");
+  await page.click("#welcomeStartTourBtn");
+  await page.waitForSelector("#tourCard:not([hidden])");
+  await page.click("#tourActionBtn"); // Step 1 live edit demo (65 -> 75)
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: "docs/guided-tour.png" });
+  for (let i = 1; i < 7; i++) {
+    await page.click("#tourNextBtn");
+    await page.waitForTimeout(60);
+  }
+  await page.click("#tourNextBtn"); // Finish tour
+  assert.equal(await page.$eval("#tourCard", (el) => el.hidden), true, "Tour should close on finish");
+
   // Check zero page errors
   assert.deepEqual(errors, [], `Browser errors: ${errors.join("; ")}`);
   await page.close();
