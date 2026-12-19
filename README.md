@@ -1,40 +1,66 @@
-# Fieldglass
+# Fieldglass Studio
 
-Compare one numeric measurement across two conditions. Fieldglass plots individual values and estimates the mean difference with a 95% confidence interval. It runs locally in your browser.
+**An open-source, offline-first GraphPad Prism alternative and visual science communication workbench** — built for biologists, cancer researchers, pharmacologists, immunologists, and AI agents.
 
-## Open Fieldglass
+Open **[Fieldglass.html](Fieldglass.html)** directly in any browser (345 KB single file — zero server, zero accounts, zero telemetry, works behind hospital and university firewalls).
 
-Already have the files? Double-click **Fieldglass.html**. No installation or account is required.
+![Fieldglass Studio showing paired donor viability estimation plot](docs/workbench.png)
 
-1. On GitHub, open [Fieldglass.html](Fieldglass.html) and choose **Download raw file** in the file toolbar.
-2. Double-click the downloaded file to open it in a browser. You can use it offline.
+## Why Fieldglass Studio
 
-If you downloaded the [repository](https://github.com/inventcures/oss-graphpad-prism) as a ZIP, extract it first. Open `index.html` in the extracted folder and keep `app.js` and `style.css` beside it.
+- **All 6 Core Prism Table Paradigms** — **Column** (Welch, Paired, Student, Mann-Whitney U, Wilcoxon signed-rank, 1-way ANOVA, Welch ANOVA, Brown-Forsythe ANOVA, Kruskal-Wallis + Tukey HSD, Dunnett, Holm-Šídák, Games-Howell, Dunn, **SuperPlots**), **XY Nonlinear Regression** (4PL/5PL IC50/EC50 with strictly positive asymmetric log-space CIs, Michaelis-Menten, Exponential decay/association, Linear regression, Bland-Altman, **Extra sum-of-squares F-test curve comparison**, unknown interpolation), **Grouped** (Type III unweighted cell-means Two-Way ANOVA), **Survival** (Kaplan-Meier with Greenwood log-log 95% CIs, censoring ticks, **Number-at-Risk table**, Log-rank Mantel-Cox, Gehan-Breslow-Wilcoxon, Mantel-Haenszel Hazard Ratio), **Contingency** (exact 2×2 Fisher's exact test, Chi-square, Odds Ratio/Relative Risk, R×C Cramér's V), and **ROC** (DeLong 95% AUC CI, Youden *J* optimal cutoff).
+- **Verified Double-Precision Engine** — Pure-ESM statistics with Neumaier compensated sums, Sterbenz origin shifting, Royston AS R94 Shapiro-Wilk, Brown-Forsythe homoscedasticity, Grubbs & Motulsky-Brown ROUT outlier detection, and Gauss-Legendre Studentized range / Dunnett quadrature. Verified against independent Python calculations to machine epsilon (`scripts/verify_math.py`, 62/62 automated tests).
+- **Saloni Dattani–Inspired Visual SciComm (`Peer ↔ SciComm`)** — One toggle switches the exact same statistical result between compact journal mode (`Nature` 89/183 mm, `Cell` 85/174 mm, `Science` 57/184 mm) and public/talk mode (active-claim headline, structured subtitle with units/N/CI, plain-language aliases, *"How to read"* micro-legend, transparency footer).
+- **Built for Non-Computational Wet-Lab Biologists** — 6-card Visual Experiment Picker, forgiving Poka-Yoke lab paste (`BLQ`/`OVRFLW` assay flags kept non-destructively, European decimal comma toggle, Excel gene-date mangling detector `1-Mar` → `MARCHF1`), non-destructive cell exclusion (`⊘`) with live delta strip, calm Method Recommendation cards with side-by-side sensitivity checks, Machado (2009) `linearRGB` CVD simulation + 4-Up Audit, and automatic `localStorage` draft recovery.
+- **Prism `.pzfx` & Lab Instrument Interop** — Pure-JS lossless GraphPad Prism `.pzfx` XML import/export plus auto-detecting importers for **96-well plate grids**, **qPCR ΔΔCt**, and **NanoDrop/Qubit** exports.
+- **Multi-Panel Figure Composer & Privacy-Safe Exports** — Combine 2–4 live sheets (`1×2`, `2×1`, `2×2`, `1+2`) with synchronized panel labels (`a, b, c` / `A, B, C`). Export ID-stripped **SVG**, **High-DPI PNG**, runnable **R** & **Python** scripts, **`.pzfx`**, and standalone accessible **HTML reports**.
+- **Interactive Socratic Reviewer** — Built-in Jane Street–style maieutic tutor with a 0–5 ASCII mastery skill map (`█`/`░`) generating data-grounded probing questions tailored to your active sheet.
+- **AI-Native CLI & Zero-Dependency MCP Server** — 10 deep `fieldglass_*` tools, 5 `fieldglass://` resources, and 3 workflow prompts over newline-delimited JSON-RPC 2.0 stdio (`bin/fieldglass-mcp.js`) plus a composable `--json` CLI (`bin/fieldglass.js`) and [`llms.txt`](llms.txt).
 
-![Fieldglass with eight donor pairs, matched observations and a confidence interval](docs/workbench.png)
+## Visual Gallery
 
-## Try the example
+| 4PL Dose-Response & Curve Comparison | Kaplan-Meier Survival (SciComm Mode) |
+| --- | --- |
+| ![4PL IC50 Dose-Response](docs/dose-response.png) | ![Survival SciComm Mode](docs/survival-scicomm.png) |
 
-The opening table contains synthetic data for eight donors. Find D01. Cell viability was 92% in Control and 65% in Treatment, a difference of −27 percentage points. Change 65 to 75 and watch the figure update. Select **Undo** above the table to restore the original value.
+| Anti-Pseudoreplication SuperPlot (Lord et al. 2020) | 6-Card Visual Experiment Picker |
+| --- | --- |
+| ![SuperPlot](docs/superplot.png) | ![Experiment Picker](docs/experiment-picker.png) |
 
-Across all eight donors, Treatment averaged **24.88 percentage points lower** than Control. Open **Analysis** to see the paired test or **Caption** to copy a description of the result.
+| Multi-Panel Journal Figure Composer (`Nature 183 mm`) |
+| --- |
+| ![Multi-Panel Layout Composer](docs/layout-composer.png) |
 
-## Compare your own measurements
+## Quick Start
 
-Choose **Start blank** to type values, or **Use my data** to paste cells with headers or open a CSV or TSV file. Choose the study design according to what you measured.
+### 1. Zero-Install Browser Workbench
+1. Download [`Fieldglass.html`](Fieldglass.html) (raw file) or extract [`Fieldglass.zip`](Fieldglass.zip).
+2. Double-click `Fieldglass.html` — runs 100% locally offline in Chrome, Safari, Edge, or Firefox.
 
-| Your experiment | Study design | Example file |
-| --- | --- | --- |
-| The same donors in both conditions | Same units · paired | [Paired measurements](examples/paired.csv) |
-| Different donors in each group | Different units · independent | [Independent groups](examples/independent.csv) |
-| The same donors before and after, each reading taken twice | Same units · paired, with Average technical repeats selected | [Technical repeats](examples/repeats.csv) |
+### 2. CLI & MCP Server (for Developers & AI Agents)
+```bash
+node bin/fieldglass.js verify --json
+node bin/fieldglass.js analyze dose-response --json
+node bin/fieldglass.js render survival --audience scicomm --out fig_survival.svg
+npm run mcp   # starts stdio MCP server (see docs/AGENT_INTEGRATION.md)
+```
 
-Check the preview, enter the measurement units and choose **Use these data**. The [step-by-step guide](docs/guide.md) includes a copyable table, expected results and fixes for import errors.
+### 3. Local Development & Verification
+```bash
+npm install
+npm run build             # bundles ui.js -> app.js & standalone Fieldglass.html
+npm test                  # 62/62 unit, .pzfx, SVG, MCP, CLI & v0.2.0 regression tests
+python3 scripts/verify_math.py   # independent Python numerical cross-check
+node verify.js            # Playwright E2E + screenshot verification (1280px & 390px)
+```
 
-**Save project** downloads a JSON file. Save before closing the tab. To resume, choose **Use my data** and open that file. For a figure, choose **Export** and select SVG or PNG. The HTML report, CSV and JSON include unit IDs. Review labels and measurements before sharing.
+## Documentation
+- [`GLOSSARY.md`](GLOSSARY.md) — Canonical domain vocabulary
+- [`docs/HCI_DESIGN.md`](docs/HCI_DESIGN.md) — 3-tier progressive disclosure, WCAG 2.2 AA & Poka-Yoke design spec
+- [`docs/AGENT_INTEGRATION.md`](docs/AGENT_INTEGRATION.md) — MCP configs (Claude, Cursor, Antigravity, Codex) & CLI guide
+- [`docs/socratic-design-audit.md`](docs/socratic-design-audit.md) — Adversarial failure modes prevented by architecture
+- [`docs/adr/`](docs/adr/) — Architecture Decision Records (`0001` pure-ESM stat engine, `0002` v2 workbook schema)
+- [`llms.txt`](llms.txt) — Machine-readable discovery index for AI agents
 
-## Development
-
-To rebuild from source, use Node 24 and run `npm ci`, `npm test` and `npm run build`. For browser checks, run `npx playwright install chromium` and `node verify.js`.
-
-See the [review and verification](docs/rebuild.md), [design](DESIGN.md), [research notes](notes.md), [MIT license](LICENSE) and [third-party notice](THIRD_PARTY.txt).
+## License
+MIT License — see [`LICENSE`](LICENSE) and [`THIRD_PARTY.txt`](THIRD_PARTY.txt) (`d3-dsv` is the sole runtime dependency).

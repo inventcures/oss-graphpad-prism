@@ -18,8 +18,11 @@ Apply [Saloni Dattani's guidance](https://www.scientificdiscovery.dev/p/salonis-
 
 Design diagnostic adapted from Jane Street's tutor. Can crossing lines hide individual differences? Yes. Can we subtract rows for independent groups? No. Can a reader audit the graph without color or a mouse? Supply the unit table and explicit contrast.
 
-## Workbench rebuild
+## Fieldglass Studio v1.0 Architecture
 
-The [first-use review](docs/first-use-review.md) and [scientific review](docs/science-review.md) describe the old build. The new entry points are a blank experiment, worked examples and a preview of a user's own file. Never replace the sheet on failed validation. Require an explicit design for new imports. Show the names of both groups before committing and make replacements reversible.
+Expanded from the v0.2.0 two-condition baseline into a full multi-sheet, offline-first scientific graphing & biostatistics workbench while keeping all 21 v0.2.0 tests green and v1 JSON projects losslessly upgradable:
 
-The editing model stays long so repeated readings remain inspectable. A paired projection displays one ID per row and writes to the original records. Enable it only for complete one-to-one matches. Show method, unit counts, observed effect and uncertainty together. Changing the audience cannot change the calculation. A standalone download should work without npm. Validate each task with sample data and a second browser pass before packaging.
+- **Pure-ESM Verified Engine** (`src/stats/`, [ADR-0001](docs/adr/0001-pure-js-verified-stat-engine.md)): Column/SuperPlot, XY nonlinear regression (4PL/5PL log-space asymmetric CIs, Michaelis-Menten, Exponential, Linear, Extra SS F-test), Grouped Type III Two-Way ANOVA, Kaplan-Meier survival (Greenwood log-log CI, Log-rank, Gehan-Breslow, HR), Contingency (exact 2×2 Fisher, Chi-square, OR/RR), DeLong ROC AUC, Shapiro-Wilk, Brown-Forsythe, Grubbs, and ROUT.
+- **Workbook v2 & Interop** (`src/workbook/`, `src/io/`, [ADR-0002](docs/adr/0002-multi-sheet-workbook-v2-with-v1-compat.md)): Poka-Yoke lab hygiene, GraphPad Prism `.pzfx` XML parser/exporter, 96-well plate / qPCR ΔΔCt / NanoDrop auto-importers.
+- **DOM-Free SVG & Dual-Audience SciComm** (`src/plot/`): Byte-identical SVG output across Browser, CLI, and MCP; Peer journal presets vs Saloni Dattani SciComm overlay; live Machado (2009) `linearRGB` CVD filters + 4-Up Audit; Multi-Panel Figure Composer.
+- **HCI & Agent Ergonomics**: 3-tier progressive disclosure & WCAG 2.2 AA tokens ([HCI_DESIGN.md](docs/HCI_DESIGN.md)), interactive Socratic Reviewer (`src/socratic/tutor.js`), zero-dep stdio MCP server + composable CLI ([AGENT_INTEGRATION.md](docs/AGENT_INTEGRATION.md)), and [`llms.txt`](llms.txt).

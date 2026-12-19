@@ -1,0 +1,16 @@
+# Fieldglass Studio
+
+> Offline, zero-server open-source GraphPad Prism alternative & visual science communication workbench (pure ESM Node.js + single-file `Fieldglass.html`). Supports 6 experimental Table Paradigms (Column/SuperPlot, XY nonlinear 4PL/5PL/Michaelis-Menten/Exponential/Linear, Grouped Type III Two-Way ANOVA, Kaplan-Meier Survival, Contingency Fisher/Chi-square, DeLong ROC), Poka-Yoke lab data hygiene, GraphPad Prism `.pzfx` import/export, dual-audience Peer/SciComm SVG export, Machado (2009) CVD simulation, Jane Street Socratic Reviewer, CLI (`bin/fieldglass.js`), and stdio MCP server (`bin/fieldglass-mcp.js`).
+
+## Core Documentation
+- [README](README.md): Quickstart for bench biologists, CLI, and MCP integration.
+- [Glossary](GLOSSARY.md): Canonical domain definitions (`Workbook`, `Sheet`, `Table Paradigm`, `Experimental Unit`, `SuperPlot`, `Contrast`, `Audience Mode`, `Socratic Check`).
+- [Socratic Design Audit](docs/socratic-design-audit.md): Adversarial statistical and visual failure modes prevented by architecture.
+- [User Guide](docs/guide.md): Walkthrough, import guide, and privacy export matrix.
+
+## Architecture & Agent Interfaces
+- [ADR-0001 Pure-ESM Stat Engine](docs/adr/0001-pure-js-verified-stat-engine.md): Double-precision numerical methods and verification.
+- [ADR-0002 Multi-Sheet Workbook v2](docs/adr/0002-multi-sheet-workbook-v2-with-v1-compat.md): Lossless v1→v2 upgrade schema.
+- [MCP Server](src/mcp/server.js): Zero-dependency newline-delimited JSON-RPC 2.0 stdio MCP server exposing 10 `fieldglass_*` tools, `fieldglass://` resources, and 3 workflow prompts.
+- [CLI Entrypoint](bin/fieldglass.js): Composable `--json` Unix CLI sharing the same core dispatcher as MCP.
+- [Agent Integration Guide](docs/AGENT_INTEGRATION.md): Ready-to-copy MCP configs for Claude Desktop, Claude Code, Cursor, Antigravity, and Codex.

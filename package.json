@@ -1,11 +1,17 @@
 {
   "name": "fieldglass-science",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "type": "module",
   "license": "MIT",
+  "bin": {
+    "fieldglass": "./bin/fieldglass.js",
+    "fieldglass-mcp": "./bin/fieldglass-mcp.js"
+  },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test stats.test.js data.test.js import.test.js plot.test.js tests/*.test.js",
     "build": "node build.js",
+    "mcp": "node bin/fieldglass-mcp.js",
+    "verify:math": "python3 scripts/verify_math.py",
     "start": "npm run build && python3 -m http.server 4173 --bind 127.0.0.1"
   },
   "dependencies": {

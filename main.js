@@ -57,7 +57,7 @@ export async function download(kind, project, width) {
     if (
       project.rows.some(
         (row) =>
-          row.slice(0, 2).some((v) => /^\s*[=+@-]/.test(v)) ||
+          row.slice(0, 2).some((v) => /^\s*[=+@]/.test(v)) ||
           !Number.isFinite(Number(row[2])),
       )
     )
